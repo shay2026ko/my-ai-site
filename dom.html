@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מה זה DOM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #f6f7fb; color: #172033; line-height: 1.6; }
+  main { width: min(820px, 100% - 24px); margin: auto; padding-block: 28px; }
+  h1 { font-size: 1.9rem; }
+  h2 { font-size: 1.35rem; margin-bottom: 8px; }
+  section { background: #fff; border: 1px solid #dde1ee; border-radius: 14px; padding: 18px; margin-top: 18px; }
+  code { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; background: #eef0f8; padding: 1px 5px; border-radius: 5px; }
+
+  /* עץ */
+  .tree, .tree ul { display: flex; justify-content: center; list-style: none; direction: ltr; }
+  .tree ul { padding-top: 18px; position: relative; }
+  .tree li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 18px 4px 0; }
+  .tree > li { padding-top: 0; }
+  .tree ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 18px; border-left: 2px solid #a5abbd; }
+  .tree li li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 2px solid #a5abbd; }
+  .tree li li::after { content: ""; position: absolute; top: 0; left: 50%; height: 18px; border-left: 2px solid #a5abbd; }
+  .tree li li:first-child::before { left: 50%; }
+  .tree li li:last-child::before { right: 50%; }
+  .tree li li:only-child::before { display: none; }
+  .node { font: inherit; font-size: 0.9rem; border: 2px solid transparent; border-radius: 8px; padding: 6px 10px; background: #e6e9ee; color: #172033; cursor: pointer; white-space: nowrap; }
+  .root { background: #2563eb; color: #fff; }
+  .branch { background: #5b6b82; color: #fff; }
+  .node[aria-pressed="true"] { border-color: #f59e0b; box-shadow: 0 0 0 3px #fde68a; }
+  #explain { margin-top: 14px; padding: 12px; background: #fff7e0; border-radius: 8px; min-height: 64px; }
+
+  /* הדגמה */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-block: 12px; }
+  .demo h3 { font-size: 1rem; margin-bottom: 6px; }
+  #page, #live { border: 2px dashed #b9c0da; border-radius: 10px; padding: 12px; min-height: 240px; overflow-wrap: anywhere; }
+  #page img { width: 56px; height: 56px; display: block; margin-block: 8px; }
+  #page input, #page button { font: inherit; padding: 4px 10px; margin-top: 8px; }
+  #live { direction: ltr; font-family: Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; background: #151b2e; color: #e6e9f5; border: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions button { font: inherit; padding: 8px 14px; border: 2px solid #2563eb; background: #fff; color: #1d4ed8; border-radius: 999px; cursor: pointer; }
+  #codeline { direction: ltr; text-align: left; margin-top: 12px; padding: 10px; background: #eef0f8; border-radius: 8px; font-family: Consolas, monospace; font-size: 0.85rem; overflow-wrap: anywhere; min-height: 46px; }
+  ol { padding-inline-start: 22px; }
+
+  @media (max-width: 600px) {
+    .demo { grid-template-columns: 1fr; }
+    section { padding: 12px; }
+    .node { font-size: 0.75rem; padding: 5px 6px; }
+    .tree li { padding-inline: 2px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>מה זה DOM?</h1>
+  <p>כשהדפדפן טוען קובץ HTML, הוא בונה ממנו בזיכרון מבנה בצורת עץ. זה ה-DOM (ראשי תיבות של Document Object Model). דרך העץ הזה קוד JavaScript יכול לקרוא את הדף ולשנות אותו.</p>
+
+  <section>
+    <h2>העץ</h2>
+    <p>לחצו על כל קופסה לקבלת הסבר.</p>
+    <ul class="tree">
+      <li><button class="node root" data-info="html">HTML</button>
+        <ul>
+          <li><button class="node branch" data-info="head">HEAD</button>
+            <ul><li><button class="node" data-info="title">TITLE</button></li></ul>
+          </li>
+          <li><button class="node branch" data-info="body">BODY</button>
+            <ul>
+              <li><button class="node" data-info="h1">H1</button>
+                <ul><li><button class="node" data-info="text" dir="rtl">כותרת האתר</button></li></ul>
+              </li>
+              <li><button class="node" data-info="img">IMG</button></li>
+              <li><button class="node" data-info="p">P</button></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <p id="explain" role="status">עוד לא בחרתם קופסה.</p>
+    <p><strong>מילים שכדאי להכיר:</strong> BODY הוא <em>ההורה</em> של H1, IMG ו-P. שלושתם <em>ילדים</em> שלו, והם <em>אחים</em> זה של זה.</p>
+  </section>
+
+  <section>
+    <h2>מה אפשר לעשות עם ה-DOM</h2>
+    <p>בצד אחד הדף, ובצד השני העץ שלו. לחצו על פעולה וראו את שניהם.</p>
+    <div class="demo">
+      <div>
+        <h3>הדף</h3>
+        <div id="page"></div>
+      </div>
+      <div>
+        <h3>העץ (מתעדכן לבד)</h3>
+        <div id="live"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button data-act="read">1. לקרוא טקסט</button>
+      <button data-act="click">2. ללחוץ על כפתור בקוד</button>
+      <button data-act="fill">3. למלא טופס</button>
+      <button data-act="change">4. לשנות כותרת וצבע</button>
+      <button data-act="add">5. להוסיף רכיב</button>
+      <button data-act="remove">להסיר רכיב</button>
+      <button data-act="reset">התחלה מחדש</button>
+    </div>
+    <p>הקוד שרץ:</p>
+    <div id="codeline"></div>
+    <p id="result" role="status"></p>
+  </section>
+
+  <section>
+    <h2>לראות DOM באתר אמיתי</h2>
+    <ol>
+      <li>פתחו אתר ב-Chrome ולחצו <code>F12</code>.</li>
+      <li>בחרו בלשונית <code>Elements</code>. זה העץ.</li>
+      <li>לחצו <code>Ctrl+Shift+C</code> ואז על רכיב בדף, והוא יסומן בעץ.</li>
+      <li>שינוי בעץ משפיע רק על המסך שלכם. רענון מחזיר את המקור.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+  const info = {
+    html: 'HTML: השורש של העץ. כל שאר הדף נמצא בתוכו.',
+    head: 'HEAD: מידע על הדף שלא מוצג בגוף העמוד, למשל שם הלשונית וקידוד השפה.',
+    title: 'TITLE: השם שמופיע בלשונית של הדפדפן. בדף הזה הוא "מה זה DOM".',
+    body: 'BODY: כל מה שרואים בעמוד.',
+    h1: 'H1: הכותרת הראשית.',
+    text: 'טקסט: גם המילים עצמן הן ענף בעץ, ילד של H1.',
+    img: 'IMG: תמונה. אין לה ילדים.',
+    p: 'P: פסקה של טקסט.',
+  };
+  const nodes = document.querySelectorAll('.node');
+  nodes.forEach((node) => {
+    node.setAttribute('aria-pressed', 'false');
+    node.addEventListener('click', () => {
+      nodes.forEach((n) => n.setAttribute('aria-pressed', String(n === node)));
+      document.getElementById('explain').textContent = info[node.dataset.info];
+    });
+  });
+
+  const page = document.getElementById('page');
+  const live = document.getElementById('live');
+  const codeline = document.getElementById('codeline');
+  const result = document.getElementById('result');
+  const start = `<h2 id="t">כותרת האתר</h2>
+    <img alt="ציור של שמש" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='orange'/%3E%3C/svg%3E">
+    <p id="msg">זו פסקה בדף.</p>
+    <input id="field" aria-label="שם" placeholder="שם">
+    <button id="btn" type="button">כפתור</button>`;
+
+  function drawTree(element, depth) {
+    let out = '  '.repeat(depth) + element.tagName.toLowerCase();
+    if (element.tagName === 'INPUT' && element.value) out += ` = "${element.value}"`;
+    const text = [...element.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+    if (text) out += ` "${text.textContent.trim()}"`;
+    for (const child of element.children) out += '\n' + drawTree(child, depth + 1);
+    return out;
+  }
+  const refresh = () => { live.textContent = drawTree(page, 0); };
+
+  function reset() {
+    page.innerHTML = start;
+    page.querySelector('#btn').addEventListener('click', () => {
+      page.querySelector('#msg').textContent = 'הכפתור נלחץ.';
+    });
+    codeline.textContent = '';
+    result.textContent = '';
+    refresh();
+  }
+
+  const actions = {
+    read: ["document.querySelector('#t').textContent", () => 'הקוד קרא: ' + page.querySelector('#t').textContent],
+    click: ["document.querySelector('#btn').click()", () => { page.querySelector('#btn').click(); return 'הפסקה השתנתה בעקבות הלחיצה.'; }],
+    fill: ["document.querySelector('#field').value = 'דנה'", () => { page.querySelector('#field').value = 'דנה'; return 'השדה התמלא בלי הקלדה.'; }],
+    change: ["const t = document.querySelector('#t'); t.textContent = 'כותרת חדשה'; t.style.color = 'crimson'", () => {
+      const t = page.querySelector('#t');
+      t.textContent = 'כותרת חדשה';
+      t.style.color = 'crimson';
+      return 'הכותרת והצבע השתנו.';
+    }],
+    add: ["const p = document.createElement('p'); p.textContent = 'פסקה חדשה'; document.querySelector('#page').append(p)", () => {
+      const p = document.createElement('p');
+      p.textContent = 'פסקה חדשה';
+      page.append(p);
+      return 'נוסף ענף לעץ.';
+    }],
+    remove: ["document.querySelector('#page').lastElementChild.remove()", () => {
+      if (!page.lastElementChild) return 'אין מה להסיר.';
+      page.lastElementChild.remove();
+      return 'ענף ירד מהעץ.';
+    }],
+  };
+
+  document.querySelectorAll('[data-act]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.dataset.act === 'reset') return reset();
+      const [code, run] = actions[button.dataset.act];
+      codeline.textContent = code;
+      try {
+        result.textContent = run();
+      } catch {
+        result.textContent = 'הרכיב הזה כבר הוסר. לחצו על "התחלה מחדש".';
+      }
+      refresh();
+    });
+  });
+
+  page.addEventListener('input', refresh);
+  reset();
+</script>
+</body>
+</html>
