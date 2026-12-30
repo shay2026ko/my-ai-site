@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>סוכנות בוטים ועוזרי AI</title>
+  <meta name="description" content="בוטים ועוזרי AI לעסקים: מענה לפניות, עוזר פנימי לצוות ואוטומציה של תהליכים.">
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #56607a;
+      --accent: #3346d3;
+      --accent-dark: #2635a8;
+      --border: #dde1ee;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .wrap {
+      width: min(1040px, 100% - 32px);
+      margin-inline: auto;
+    }
+
+    section { padding-block: 48px; }
+
+    h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.15; text-wrap: balance; }
+    h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin-bottom: 24px; text-align: center; }
+    h3 { font-size: 1.25rem; }
+
+    .hero {
+      background: linear-gradient(160deg, #1b2355, var(--accent));
+      color: #fff;
+      text-align: center;
+      padding-block: 72px;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 16px auto 28px;
+      font-size: 1.15rem;
+      color: #e4e7ff;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 12px 28px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .button:focus-visible { outline: 3px solid #ffb703; outline-offset: 3px; }
+
+    .button-light { background: #fff; color: var(--accent-dark); }
+    .button-outline { border-color: var(--accent); color: var(--accent); }
+    .button-outline:hover { background: var(--accent); color: #fff; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+    }
+
+    .price { font-size: 2.1rem; font-weight: 800; line-height: 1.2; }
+    .price small { display: block; font-size: 0.95rem; font-weight: 400; color: var(--muted); }
+
+    .card ul { padding-inline-start: 20px; color: var(--muted); }
+    .card .button { margin-top: auto; }
+
+    .placeholder {
+      max-width: 640px;
+      min-height: 220px;
+      margin-inline: auto;
+      display: grid;
+      place-content: center;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 2px dashed #b9c0da;
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 800px) {
+      .cards {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        margin-inline: auto;
+      }
+      section { padding-block: 36px; }
+      .hero { padding-block: 52px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- 1. כותרת והצעת ערך -->
+    <section class="hero">
+      <div class="wrap">
+        <h1>בוטים ועוזרי AI שעובדים בשביל העסק שלך</h1>
+        <p>אנחנו בונים עוזרים שעונים לשאלות חוזרות, אוספים פרטים מפונים ומקצרים עבודה ידנית, כדי שהצוות יתפנה למה שדורש אדם.</p>
+        <a class="button button-light" href="#contact">לשיחת התאמה</a>
+      </div>
+    </section>
+
+    <!-- 2. שירותים ומחירים -->
+    <section id="services" aria-labelledby="services-title">
+      <div class="wrap">
+        <h2 id="services-title">השירותים שלנו</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>בוט לפניות</h3>
+            <p class="price">$490<small>הקמה חד-פעמית, ועוד $49 לחודש</small></p>
+            <ul>
+              <li>מענה לשאלות נפוצות באתר או בוואטסאפ</li>
+              <li>איסוף פרטי פונים</li>
+              <li>העברה לנציג אנושי כשצריך</li>
+            </ul>
+            <a class="button button-outline" href="#contact">לפרטים</a>
+          </article>
+
+          <article class="card">
+            <h3>עוזר AI לצוות</h3>
+            <p class="price">$1,200<small>הקמה חד-פעמית, ועוד $99 לחודש</small></p>
+            <ul>
+              <li>תשובות מתוך המסמכים והנהלים של העסק</li>
+              <li>ניסוח טיוטות וסיכומים</li>
+              <li>הדרכה לצוות בתחילת השימוש</li>
+            </ul>
+            <a class="button button-outline" href="#contact">לפרטים</a>
+          </article>
+
+          <article class="card">
+            <h3>אוטומציה של תהליכים</h3>
+            <p class="price">$2,500<small>מחיר התחלתי, לפי היקף הפרויקט</small></p>
+            <ul>
+              <li>מיפוי התהליך הקיים</li>
+              <li>חיבור בין המערכות שכבר בשימוש</li>
+              <li>בדיקות, הטמעה ותיעוד</li>
+            </ul>
+            <a class="button button-outline" href="#contact">לפרטים</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. טופס פנייה (הלוגיקה תתווסף בשלב הבא) -->
+    <section id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <h2 id="contact-title">דברו איתנו</h2>
+        <div id="contact-form" class="placeholder">
+          <p>טופס הפנייה יתווסף בקרוב.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. רכיב נתונים חי (יתווסף בהמשך) -->
+    <section id="live-data" aria-labelledby="live-data-title">
+      <div class="wrap">
+        <h2 id="live-data-title">נתונים בזמן אמת</h2>
+        <div id="live-data-widget" class="placeholder">
+          <p>כאן יוצגו נתונים חיים בקרוב.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
