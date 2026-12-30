@@ -91,18 +91,54 @@
     .card ul { padding-inline-start: 20px; color: var(--muted); }
     .card .button { margin-top: auto; }
 
-    .placeholder {
-      max-width: 640px;
-      min-height: 220px;
-      margin-inline: auto;
-      display: grid;
-      place-content: center;
+    .narrow { max-width: 640px; }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       padding: 24px;
-      text-align: center;
-      color: var(--muted);
       background: var(--surface);
-      border: 2px dashed #b9c0da;
+      border: 1px solid var(--border);
       border-radius: var(--radius);
+    }
+
+    label { font-weight: 600; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font: inherit;
+      color: inherit;
+      background: #fff;
+      border: 1px solid #9aa3c0;
+      border-radius: 8px;
+    }
+
+    button.button { font: inherit; font-weight: 700; cursor: pointer; }
+    button.button:disabled { opacity: 0.5; cursor: wait; }
+    .button-solid { background: var(--accent); color: #fff; }
+    .button-outline { background: transparent; }
+
+    .note { color: var(--muted); font-size: 0.9rem; }
+    .error { color: #b3261e; font-weight: 600; }
+    .list-title { margin-top: 28px; }
+
+    #leads, #ils-prices { list-style: none; }
+    #leads li {
+      margin-block: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+    #ils-prices li {
+      display: flex;
+      justify-content: space-between;
+      padding-block: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
     @media (max-width: 800px) {
@@ -134,63 +170,199 @@
     <!-- 2. שירותים ומחירים -->
     <section id="services" aria-labelledby="services-title">
       <div class="wrap">
-        <h2 id="services-title">השירותים שלנו</h2>
+        <h2 id="services-title">איזה בוט מתאים לכם?</h2>
         <div class="cards">
           <article class="card">
-            <h3>בוט לפניות</h3>
-            <p class="price">$490<small>הקמה חד-פעמית, ועוד $49 לחודש</small></p>
+            <h3>בוט וואטסאפ</h3>
+            <p class="price">$590<small>הקמה חד-פעמית, ועוד $59 לחודש</small></p>
             <ul>
-              <li>מענה לשאלות נפוצות באתר או בוואטסאפ</li>
+              <li>מענה לשאלות נפוצות</li>
               <li>איסוף פרטי פונים</li>
               <li>העברה לנציג אנושי כשצריך</li>
             </ul>
-            <a class="button button-outline" href="#contact">לפרטים</a>
+            <a class="button button-outline" href="#contact" data-bot="וואטסאפ">לאפיון הבוט</a>
           </article>
 
           <article class="card">
-            <h3>עוזר AI לצוות</h3>
-            <p class="price">$1,200<small>הקמה חד-פעמית, ועוד $99 לחודש</small></p>
+            <h3>בוט טלגרם</h3>
+            <p class="price">$390<small>הקמה חד-פעמית, ועוד $39 לחודש</small></p>
             <ul>
-              <li>תשובות מתוך המסמכים והנהלים של העסק</li>
-              <li>ניסוח טיוטות וסיכומים</li>
-              <li>הדרכה לצוות בתחילת השימוש</li>
+              <li>פקודות ותפריטים</li>
+              <li>עדכונים לערוץ או לקבוצה</li>
+              <li>מענה אוטומטי בצ׳אט</li>
             </ul>
-            <a class="button button-outline" href="#contact">לפרטים</a>
+            <a class="button button-outline" href="#contact" data-bot="טלגרם">לאפיון הבוט</a>
           </article>
 
           <article class="card">
-            <h3>אוטומציה של תהליכים</h3>
-            <p class="price">$2,500<small>מחיר התחלתי, לפי היקף הפרויקט</small></p>
+            <h3>בוט לאתר</h3>
+            <p class="price">$490<small>הקמה חד-פעמית, ועוד $49 לחודש</small></p>
             <ul>
-              <li>מיפוי התהליך הקיים</li>
-              <li>חיבור בין המערכות שכבר בשימוש</li>
-              <li>בדיקות, הטמעה ותיעוד</li>
+              <li>חלון צ׳אט באתר הקיים</li>
+              <li>תשובות מתוך תוכן העסק</li>
+              <li>איסוף פרטים להמשך טיפול</li>
             </ul>
-            <a class="button button-outline" href="#contact">לפרטים</a>
+            <a class="button button-outline" href="#contact" data-bot="אתר">לאפיון הבוט</a>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 3. טופס פנייה (הלוגיקה תתווסף בשלב הבא) -->
+    <!-- 3. טופס אפיון ורשימת פניות -->
     <section id="contact" aria-labelledby="contact-title">
-      <div class="wrap">
-        <h2 id="contact-title">דברו איתנו</h2>
-        <div id="contact-form" class="placeholder">
-          <p>טופס הפנייה יתווסף בקרוב.</p>
-        </div>
+      <div class="wrap narrow">
+        <h2 id="contact-title">אפיון מהיר</h2>
+        <form id="contact-form" class="panel" novalidate>
+          <label for="name">שם מלא</label>
+          <input id="name" name="name" autocomplete="name" required>
+          <label for="email">אימייל</label>
+          <input id="email" name="email" type="email" autocomplete="email" dir="ltr" required>
+          <label for="bot">סוג הבוט</label>
+          <select id="bot" name="bot" required>
+            <option value="">בחרו</option>
+            <option>וואטסאפ</option>
+            <option>טלגרם</option>
+            <option>אתר</option>
+          </select>
+          <label for="details">מה הבוט צריך לעשות?</label>
+          <textarea id="details" name="details" rows="4" required></textarea>
+          <button class="button button-solid" type="submit">שליחה</button>
+          <p id="form-status" role="status"></p>
+          <p class="note">זהו אב טיפוס: הפניות נשמרות רק בדפדפן הזה ולא נשלחות לאף אחד.</p>
+        </form>
+
+        <h3 class="list-title">פניות שנשמרו</h3>
+        <p id="empty" class="note">אין עדיין פניות.</p>
+        <ul id="leads"></ul>
+        <button id="clear" class="button button-outline" type="button" hidden>ניקוי הרשימה</button>
       </div>
     </section>
 
-    <!-- 4. רכיב נתונים חי (יתווסף בהמשך) -->
+    <!-- 4. ממיר מחירים חי -->
     <section id="live-data" aria-labelledby="live-data-title">
-      <div class="wrap">
-        <h2 id="live-data-title">נתונים בזמן אמת</h2>
-        <div id="live-data-widget" class="placeholder">
-          <p>כאן יוצגו נתונים חיים בקרוב.</p>
+      <div class="wrap narrow">
+        <h2 id="live-data-title">המחירים בשקלים</h2>
+        <div id="live-data-widget" class="panel">
+          <p id="rate-status" role="status">טוען שער...</p>
+          <ul id="ils-prices"></ul>
+          <button id="refresh" class="button button-outline" type="button">רענון שער</button>
+          <p class="note">לפי שער מ-<a href="https://www.exchangerate-api.com">ExchangeRate-API</a>. מחירי הקמה, להמחשה בלבד.</p>
         </div>
       </div>
     </section>
   </main>
+
+  <script>
+    const form = document.getElementById('contact-form');
+    const statusLine = document.getElementById('form-status');
+    const STORAGE_KEY = 'botAgencyLeads';
+
+    function loadLeads() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderLeads(leads) {
+      const list = document.getElementById('leads');
+      list.replaceChildren(...leads.map((lead) => {
+        const item = document.createElement('li');
+        item.textContent = `${lead.name} | ${lead.email} | ${lead.bot}\n${lead.details}`;
+        return item;
+      }));
+      document.getElementById('empty').hidden = leads.length > 0;
+      document.getElementById('clear').hidden = leads.length === 0;
+    }
+
+    function showStatus(text, isError) {
+      statusLine.textContent = text;
+      statusLine.className = isError ? 'error' : '';
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const lead = Object.fromEntries(new FormData(form));
+      for (const key of Object.keys(lead)) lead[key] = lead[key].trim();
+
+      if (!lead.name || !lead.email || !lead.bot || !lead.details) {
+        showStatus('צריך למלא את כל השדות.', true);
+        return;
+      }
+      if (!form.email.checkValidity()) {
+        showStatus('כתובת האימייל לא תקינה.', true);
+        return;
+      }
+
+      const leads = [...loadLeads(), lead];
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
+      } catch {
+        showStatus('לא הצלחנו לשמור בדפדפן הזה.', true);
+        return;
+      }
+      form.reset();
+      showStatus('הפנייה נשמרה.', false);
+      renderLeads(leads);
+    });
+
+    document.getElementById('clear').addEventListener('click', () => {
+      if (!confirm('למחוק את כל הפניות?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      showStatus('', false);
+      renderLeads([]);
+    });
+
+    document.querySelectorAll('[data-bot]').forEach((link) => {
+      link.addEventListener('click', () => { form.bot.value = link.dataset.bot; });
+    });
+
+    renderLeads(loadLeads());
+
+    const RATE_URL = 'https://open.er-api.com/v6/latest/USD';
+    const rateStatus = document.getElementById('rate-status');
+    const refresh = document.getElementById('refresh');
+    const ilsList = document.getElementById('ils-prices');
+    const shekels = new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 });
+    // המחירים נלקחים מהכרטיסים, כדי שיהיה מקום אחד לעדכן אותם
+    const products = [...document.querySelectorAll('.card')].map((card) => ({
+      title: card.querySelector('h3').textContent,
+      usd: Number(card.querySelector('.price').firstChild.textContent.replace(/[^0-9.]/g, '')),
+    }));
+
+    async function loadRate() {
+      refresh.disabled = true;
+      rateStatus.className = '';
+      rateStatus.textContent = 'טוען שער...';
+      ilsList.replaceChildren();
+      try {
+        const response = await fetch(RATE_URL, { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const rate = (await response.json()).rates?.ILS;
+        if (!Number.isFinite(rate)) throw new Error('שער חסר בתשובה');
+        ilsList.replaceChildren(...products.map(({ title, usd }) => {
+          const item = document.createElement('li');
+          const name = document.createElement('span');
+          const price = document.createElement('strong');
+          name.textContent = title;
+          price.textContent = shekels.format(usd * rate);
+          item.append(name, price);
+          return item;
+        }));
+        rateStatus.textContent = `דולר אחד = ${rate.toFixed(3)} ש״ח`;
+      } catch (error) {
+        console.warn('טעינת השער נכשלה:', error);
+        rateStatus.className = 'error';
+        rateStatus.textContent = 'לא הצלחנו לטעון את השער. נסו לרענן.';
+      } finally {
+        refresh.disabled = false;
+      }
+    }
+
+    refresh.addEventListener('click', loadRate);
+    loadRate();
+  </script>
 </body>
 </html>
