@@ -6,93 +6,128 @@
 <title>מה זה DOM</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #f6f7fb; color: #172033; line-height: 1.6; }
-  main { width: min(820px, 100% - 24px); margin: auto; padding-block: 28px; }
-  h1 { font-size: 1.9rem; }
-  h2 { font-size: 1.35rem; margin-bottom: 8px; }
-  section { background: #fff; border: 1px solid #dde1ee; border-radius: 14px; padding: 18px; margin-top: 18px; }
-  code { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; background: #eef0f8; padding: 1px 5px; border-radius: 5px; }
+  :root { --ink:#1a2040; --muted:#5a6282; --blue:#3b5bdb; --line:#e3e6f2; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #f4f6fc; color: var(--ink); line-height: 1.7; }
+  header { background: linear-gradient(150deg, #1b2355, #3b5bdb); color: #fff; text-align: center; padding: 48px 16px 72px; }
+  header h1 { font-size: clamp(2rem, 7vw, 3rem); line-height: 1.2; }
+  header p { max-width: 560px; margin: 10px auto 0; font-size: 1.15rem; color: #e3e8ff; }
+  main { width: min(860px, 100% - 24px); margin: -40px auto 32px; }
+  section { background: #fff; border-radius: 18px; padding: 24px; margin-bottom: 20px; box-shadow: 0 6px 24px rgba(27,35,85,.08); }
+  h2 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-size: 1rem; }
+  .lead { color: var(--muted); margin-bottom: 14px; }
+  code { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; background: #eef0f8; padding: 1px 6px; border-radius: 5px; }
 
-  /* עץ */
+  .flow { display: flex; align-items: stretch; gap: 8px; text-align: center; }
+  .flow div { flex: 1; background: #f4f6fc; border: 1px solid var(--line); border-radius: 14px; padding: 14px 8px; }
+  .flow b { display: block; }
+  .flow small { color: var(--muted); display: block; line-height: 1.4; }
+  .flow .arrow { flex: none; align-self: center; background: none; border: 0; padding: 0; font-size: 1.4rem; color: var(--blue); }
+
   .tree, .tree ul { display: flex; justify-content: center; list-style: none; direction: ltr; }
-  .tree ul { padding-top: 18px; position: relative; }
-  .tree li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 18px 4px 0; }
+  .tree ul { padding-top: 22px; position: relative; }
+  .tree li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 22px 5px 0; }
   .tree > li { padding-top: 0; }
-  .tree ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 18px; border-left: 2px solid #a5abbd; }
-  .tree li li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 2px solid #a5abbd; }
-  .tree li li::after { content: ""; position: absolute; top: 0; left: 50%; height: 18px; border-left: 2px solid #a5abbd; }
+  .tree ul::before { content: ""; position: absolute; top: 0; left: 50%; height: 22px; border-left: 2px solid #b4bbd4; }
+  .tree li li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 2px solid #b4bbd4; }
+  .tree li li::after { content: ""; position: absolute; top: 0; left: 50%; height: 22px; border-left: 2px solid #b4bbd4; }
   .tree li li:first-child::before { left: 50%; }
   .tree li li:last-child::before { right: 50%; }
   .tree li li:only-child::before { display: none; }
-  .node { font: inherit; font-size: 0.9rem; border: 2px solid transparent; border-radius: 8px; padding: 6px 10px; background: #e6e9ee; color: #172033; cursor: pointer; white-space: nowrap; }
-  .root { background: #2563eb; color: #fff; }
-  .branch { background: #5b6b82; color: #fff; }
-  .node[aria-pressed="true"] { border-color: #f59e0b; box-shadow: 0 0 0 3px #fde68a; }
-  #explain { margin-top: 14px; padding: 12px; background: #fff7e0; border-radius: 8px; min-height: 64px; }
+  .node { font: inherit; font-weight: 700; border: 3px solid transparent; border-radius: 12px; padding: 6px 14px; background: #eaedf6; color: var(--ink); cursor: pointer; white-space: nowrap; line-height: 1.3; }
+  .node small { display: block; font-weight: 400; font-size: .75rem; direction: rtl; }
+  .node:hover { transform: translateY(-2px); }
+  .root { background: var(--blue); color: #fff; }
+  .branch { background: #56658a; color: #fff; }
+  .node[aria-pressed="true"] { border-color: #f59f00; box-shadow: 0 0 0 4px #ffe8a3; }
+  #explain { margin-top: 18px; padding: 14px 16px; background: #fff6db; border-inline-start: 5px solid #f59f00; border-radius: 10px; }
+  .family { margin-top: 12px; }
 
-  /* הדגמה */
-  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-block: 12px; }
-  .demo h3 { font-size: 1rem; margin-bottom: 6px; }
-  #page, #live { border: 2px dashed #b9c0da; border-radius: 10px; padding: 12px; min-height: 240px; overflow-wrap: anywhere; }
-  #page img { width: 56px; height: 56px; display: block; margin-block: 8px; }
-  #page input, #page button { font: inherit; padding: 4px 10px; margin-top: 8px; }
-  #live { direction: ltr; font-family: Consolas, monospace; font-size: 0.85rem; white-space: pre-wrap; background: #151b2e; color: #e6e9f5; border: 0; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .actions button { font: inherit; padding: 8px 14px; border: 2px solid #2563eb; background: #fff; color: #1d4ed8; border-radius: 999px; cursor: pointer; }
-  #codeline { direction: ltr; text-align: left; margin-top: 12px; padding: 10px; background: #eef0f8; border-radius: 8px; font-family: Consolas, monospace; font-size: 0.85rem; overflow-wrap: anywhere; min-height: 46px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .actions button { font: inherit; font-weight: 600; padding: 8px 16px; border: 2px solid var(--blue); background: #fff; color: var(--blue); border-radius: 999px; cursor: pointer; }
+  .actions button:hover, .actions button.on { background: var(--blue); color: #fff; }
+  .actions button[data-act="reset"] { border-color: var(--line); color: var(--muted); }
+  .actions button[data-act="reset"]:hover { background: var(--line); }
+  #result { padding: 10px 14px; background: #e6f6ea; border-radius: 10px; margin-bottom: 14px; font-weight: 600; }
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .demo h3 { font-size: .95rem; color: var(--muted); margin-bottom: 6px; }
+  #page, #live { border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 270px; overflow-wrap: anywhere; }
+  #page img { width: 52px; height: 52px; display: block; margin-block: 8px; }
+  #page input, #page button { font: inherit; padding: 4px 10px; margin-top: 8px; display: block; max-width: 100%; }
+  #live { background: #f8f9fe; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 3px 6px; border-radius: 8px; }
+  .row code { font-weight: 700; }
+  .row span { color: var(--muted); font-size: .9rem; }
+  .row.kid { margin-inline-start: 24px; border-inline-start: 2px solid #b4bbd4; border-radius: 0 8px 8px 0; }
+  .flash { animation: flash 1.6s ease-out; }
+  @keyframes flash { 0%, 40% { background-color: #ffe066; } 100% { background-color: transparent; } }
+  details { margin-top: 14px; color: var(--muted); }
+  summary { cursor: pointer; font-weight: 600; }
+  #codeline { direction: ltr; text-align: left; margin-top: 8px; padding: 12px; background: #151b33; color: #dfe4ff; border-radius: 10px; font-family: Consolas, monospace; font-size: .85rem; overflow-wrap: anywhere; min-height: 48px; }
   ol { padding-inline-start: 22px; }
+  li { margin-block: 2px; }
+  .tree li { margin: 0; }
+  :focus-visible { outline: 3px solid #f59f00; outline-offset: 2px; }
 
   @media (max-width: 600px) {
+    section { padding: 16px 12px; }
     .demo { grid-template-columns: 1fr; }
-    section { padding: 12px; }
-    .node { font-size: 0.75rem; padding: 5px 6px; }
+    #page, #live { min-height: 0; }
+    .flow { flex-direction: column; }
+    .flow .arrow { transform: rotate(-90deg); }
+    .node { font-size: .75rem; padding: 4px 5px; border-width: 2px; }
+    .node small { font-size: .65rem; }
     .tree li { padding-inline: 2px; }
   }
+  @media (prefers-reduced-motion: reduce) { .flash { animation: none; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<main>
+<header>
   <h1>מה זה DOM?</h1>
-  <p>כשהדפדפן טוען קובץ HTML, הוא בונה ממנו בזיכרון מבנה בצורת עץ. זה ה-DOM (ראשי תיבות של Document Object Model). דרך העץ הזה קוד JavaScript יכול לקרוא את הדף ולשנות אותו.</p>
+  <p>העץ שהדפדפן בונה מהדף, ודרכו קוד יכול לקרוא אותו ולשנות אותו.</p>
+</header>
+<main>
+  <section>
+    <h2><span class="num">1</span>מאיפה הוא מגיע</h2>
+    <div class="flow">
+      <div><b>קובץ HTML</b><small>טקסט ששמור בשרת</small></div>
+      <div class="arrow" aria-hidden="true">←</div>
+      <div><b>הדפדפן</b><small>קורא את הטקסט</small></div>
+      <div class="arrow" aria-hidden="true">←</div>
+      <div><b>DOM</b><small>עץ חי בזיכרון, שאפשר לשנות</small></div>
+    </div>
+  </section>
 
   <section>
-    <h2>העץ</h2>
-    <p>לחצו על כל קופסה לקבלת הסבר.</p>
+    <h2><span class="num">2</span>העץ</h2>
+    <p class="lead">כמו אילן יוחסין: כל רכיב נמצא בתוך רכיב אחר. לחצו על קופסה.</p>
     <ul class="tree">
-      <li><button class="node root" data-info="html">HTML</button>
+      <li><button class="node root" data-info="html">HTML<small>כל הדף</small></button>
         <ul>
-          <li><button class="node branch" data-info="head">HEAD</button>
-            <ul><li><button class="node" data-info="title">TITLE</button></li></ul>
+          <li><button class="node branch" data-info="head">HEAD<small>מידע נסתר</small></button>
+            <ul><li><button class="node" data-info="title">TITLE<small>שם הלשונית</small></button></li></ul>
           </li>
-          <li><button class="node branch" data-info="body">BODY</button>
+          <li><button class="node branch" data-info="body">BODY<small>מה שרואים</small></button>
             <ul>
-              <li><button class="node" data-info="h1">H1</button>
+              <li><button class="node" data-info="h1">H1<small>כותרת</small></button>
                 <ul><li><button class="node" data-info="text" dir="rtl">כותרת האתר</button></li></ul>
               </li>
-              <li><button class="node" data-info="img">IMG</button></li>
-              <li><button class="node" data-info="p">P</button></li>
+              <li><button class="node" data-info="img">IMG<small>תמונה</small></button></li>
+              <li><button class="node" data-info="p">P<small>פסקה</small></button></li>
             </ul>
           </li>
         </ul>
       </li>
     </ul>
-    <p id="explain" role="status">עוד לא בחרתם קופסה.</p>
-    <p><strong>מילים שכדאי להכיר:</strong> BODY הוא <em>ההורה</em> של H1, IMG ו-P. שלושתם <em>ילדים</em> שלו, והם <em>אחים</em> זה של זה.</p>
+    <p id="explain" role="status">ההסבר יופיע כאן.</p>
+    <p class="family"><strong>מילים שכדאי להכיר:</strong> BODY הוא <em>ההורה</em> של H1, IMG ו-P. שלושתם <em>ילדים</em> שלו, והם <em>אחים</em> זה של זה.</p>
   </section>
 
   <section>
-    <h2>מה אפשר לעשות עם ה-DOM</h2>
-    <p>בצד אחד הדף, ובצד השני העץ שלו. לחצו על פעולה וראו את שניהם.</p>
-    <div class="demo">
-      <div>
-        <h3>הדף</h3>
-        <div id="page"></div>
-      </div>
-      <div>
-        <h3>העץ (מתעדכן לבד)</h3>
-        <div id="live"></div>
-      </div>
-    </div>
+    <h2><span class="num">3</span>משנים את העץ, והדף משתנה</h2>
+    <p class="lead">לחצו על פעולה. מה שהשתנה יהבהב בצהוב.</p>
     <div class="actions">
       <button data-act="read">1. לקרוא טקסט</button>
       <button data-act="click">2. ללחוץ על כפתור בקוד</button>
@@ -102,13 +137,25 @@
       <button data-act="remove">להסיר רכיב</button>
       <button data-act="reset">התחלה מחדש</button>
     </div>
-    <p>הקוד שרץ:</p>
-    <div id="codeline"></div>
     <p id="result" role="status"></p>
+    <div class="demo">
+      <div>
+        <h3>מה רואים בדף</h3>
+        <div id="page"></div>
+      </div>
+      <div>
+        <h3>העץ של אותו דף</h3>
+        <div id="live"></div>
+      </div>
+    </div>
+    <details>
+      <summary>להצגת שורת הקוד שרצה</summary>
+      <div id="codeline"></div>
+    </details>
   </section>
 
   <section>
-    <h2>לראות DOM באתר אמיתי</h2>
+    <h2><span class="num">4</span>לראות DOM באתר אמיתי</h2>
     <ol>
       <li>פתחו אתר ב-Chrome ולחצו <code>F12</code>.</li>
       <li>בחרו בלשונית <code>Elements</code>. זה העץ.</li>
@@ -148,15 +195,30 @@
     <input id="field" aria-label="שם" placeholder="שם">
     <button id="btn" type="button">כפתור</button>`;
 
-  function drawTree(element, depth) {
-    let out = '  '.repeat(depth) + element.tagName.toLowerCase();
-    if (element.tagName === 'INPUT' && element.value) out += ` = "${element.value}"`;
-    const text = [...element.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
-    if (text) out += ` "${text.textContent.trim()}"`;
-    for (const child of element.children) out += '\n' + drawTree(child, depth + 1);
-    return out;
+  const names = { DIV: 'אזור הדף', H2: 'כותרת', IMG: 'תמונה', P: 'פסקה', INPUT: 'שדה', BUTTON: 'כפתור' };
+  const flash = (el) => {
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  };
+
+  function refresh(changed) {
+    const elements = [page, ...page.children];
+    live.replaceChildren(...elements.map((element) => {
+      const row = document.createElement('div');
+      row.className = element === page ? 'row' : 'row kid';
+      const tag = document.createElement('code');
+      tag.textContent = element.tagName.toLowerCase();
+      const label = document.createElement('span');
+      const value = element.tagName === 'INPUT' ? element.value
+        : element === page || element.tagName === 'IMG' ? '' : element.textContent;
+      label.textContent = names[element.tagName] + (value ? `: ${value}` : '');
+      row.append(tag, label);
+      if (element === changed) flash(row);
+      return row;
+    }));
+    if (changed && changed !== page) flash(changed);
   }
-  const refresh = () => { live.textContent = drawTree(page, 0); };
 
   function reset() {
     page.innerHTML = start;
@@ -164,48 +226,53 @@
       page.querySelector('#msg').textContent = 'הכפתור נלחץ.';
     });
     codeline.textContent = '';
-    result.textContent = '';
+    result.textContent = 'כאן יופיע מה קרה.';
     refresh();
   }
 
   const actions = {
-    read: ["document.querySelector('#t').textContent", () => 'הקוד קרא: ' + page.querySelector('#t').textContent],
-    click: ["document.querySelector('#btn').click()", () => { page.querySelector('#btn').click(); return 'הפסקה השתנתה בעקבות הלחיצה.'; }],
-    fill: ["document.querySelector('#field').value = 'דנה'", () => { page.querySelector('#field').value = 'דנה'; return 'השדה התמלא בלי הקלדה.'; }],
+    read: ["document.querySelector('#t').textContent", () => { const t = page.querySelector('#t'); return ['הקוד קרא: ' + t.textContent, t]; }],
+    click: ["document.querySelector('#btn').click()", () => { page.querySelector('#btn').click(); return ['הקוד לחץ על הכפתור, והפסקה השתנתה.', page.querySelector('#msg')]; }],
+    fill: ["document.querySelector('#field').value = 'דנה'", () => { page.querySelector('#field').value = 'דנה'; return ['השדה התמלא בלי הקלדה.', page.querySelector('#field')]; }],
     change: ["const t = document.querySelector('#t'); t.textContent = 'כותרת חדשה'; t.style.color = 'crimson'", () => {
       const t = page.querySelector('#t');
       t.textContent = 'כותרת חדשה';
       t.style.color = 'crimson';
-      return 'הכותרת והצבע השתנו.';
+      return ['הכותרת והצבע השתנו.', t];
     }],
     add: ["const p = document.createElement('p'); p.textContent = 'פסקה חדשה'; document.querySelector('#page').append(p)", () => {
       const p = document.createElement('p');
       p.textContent = 'פסקה חדשה';
       page.append(p);
-      return 'נוסף ענף לעץ.';
+      return ['נוספה פסקה, ובעץ נוסף ענף.', p];
     }],
     remove: ["document.querySelector('#page').lastElementChild.remove()", () => {
-      if (!page.lastElementChild) return 'אין מה להסיר.';
+      if (!page.lastElementChild) return ['אין מה להסיר.'];
       page.lastElementChild.remove();
-      return 'ענף ירד מהעץ.';
+      return ['הרכיב האחרון ירד מהדף ומהעץ.', page];
     }],
   };
 
-  document.querySelectorAll('[data-act]').forEach((button) => {
+  const buttons = document.querySelectorAll('[data-act]');
+  buttons.forEach((button) => {
     button.addEventListener('click', () => {
+      buttons.forEach((b) => b.classList.toggle('on', b === button && b.dataset.act !== 'reset'));
       if (button.dataset.act === 'reset') return reset();
       const [code, run] = actions[button.dataset.act];
       codeline.textContent = code;
+      let changed;
       try {
-        result.textContent = run();
+        const [message, element] = run();
+        result.textContent = message;
+        changed = element;
       } catch {
         result.textContent = 'הרכיב הזה כבר הוסר. לחצו על "התחלה מחדש".';
       }
-      refresh();
+      refresh(changed);
     });
   });
 
-  page.addEventListener('input', refresh);
+  page.addEventListener('input', () => refresh());
   reset();
 </script>
 </body>
